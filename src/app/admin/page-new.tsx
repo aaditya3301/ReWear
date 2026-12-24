@@ -30,11 +30,7 @@ export default async function AdminPage() {
     redirect('/auth/login')
   }
 
-  // For now, we'll check if user is admin by email (you can implement proper role-based access)
-  // const isAdmin = user.email?.includes('admin') || user.email?.includes('owner')
-  // if (!isAdmin) {
-  //   redirect('/dashboard')
-  // }
+  if (user.app_metadata?.role !== 'admin') redirect('/dashboard')
 
   // Fetch admin data
   const [adminStats, pendingItems, reportedItems] = await Promise.all([

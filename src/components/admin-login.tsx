@@ -23,16 +23,8 @@ export function AdminLogin({ onLogin }: AdminLoginProps) {
     setIsLoading(true)
     setError("")
 
-    // Simple admin check - in production, you'd want to use a more secure method
-    if (username === "admin" && password === "admin") {
-      // Store admin session in localStorage (in production, use a more secure method)
-      localStorage.setItem("adminSession", "true")
-      onLogin(true)
-    } else {
-      setError("Invalid admin credentials")
-      onLogin(false)
-    }
-    
+    setError("Use your server-authenticated administrator account.")
+    onLogin(false)
     setIsLoading(false)
   }
 

@@ -47,6 +47,12 @@ export async function createClient(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
+  if ((request.nextUrl.pathname === '/admin' || request.nextUrl.pathname.startsWith('/admin/')) && user?.app_metadata?.role !== 'admin') {
+    const url = request.nextUrl.clone()
+    url.pathname = '/dashboard'
+    return NextResponse.redirect(url)
+  }
+
   // IMPORTANT: You *must* return the supabaseResponse object as it is. If you're
   // creating a new response object with NextResponse.next() make sure to:
   // 1. Pass the request in it, like so: NextResponse.next({ request })

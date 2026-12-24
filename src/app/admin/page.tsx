@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { AppSidebar } from "@/components/app-sidebar"
-import { AdminLogin } from "@/components/admin-login"
+import { createClient } from "@/lib/supabase/client"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -29,20 +29,18 @@ export default function AdminPage() {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    // Check if admin is already authenticated
-    const adminSession = localStorage.getItem("adminSession")
-    if (adminSession === "true") {
-      setIsAuthenticated(true)
-    }
-    setIsLoading(false)
+    let active = true
+    createClient().auth.getUser().then(({ data }) => {
+      if (active) {
+        setIsAuthenticated(data.user?.app_metadata?.role === 'admin')
+        setIsLoading(false)
+      }
+    }).catch(() => { if (active) setIsLoading(false) })
+    return () => { active = false }
   }, [])
 
-  const handleLogin = (success: boolean) => {
-    setIsAuthenticated(success)
-  }
-
-  const handleLogout = () => {
-    localStorage.removeItem("adminSession")
+  const handleLogout = async () => {
+    await createClient().auth.signOut()
     setIsAuthenticated(false)
   }
 
@@ -55,7 +53,7 @@ export default function AdminPage() {
   }
 
   if (!isAuthenticated) {
-    return <AdminLogin onLogin={handleLogin} />
+    return <p>Sign in with an authorized administrator account.</p>
   }
 
   return (
